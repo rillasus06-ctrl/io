@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>STATIONARY // FM RADIO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap');
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    padding: 24px;
+  }
+
+  .radio {
+    width: 460px;
+    max-width: 100%;
+    background: linear-gradient(180deg, #2b2b2e 0%, #1a1a1c 60%, #101012 100%);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow:
+      0 0 0 1px #000,
+      0 0 0 3px #3a3a3d,
+      0 20px 50px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+  }
+
+  .brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 6px 14px 6px;
+  }
+
+  .brand-name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: #d8d8d8;
+    letter-spacing: 3px;
+    text-shadow: 0 0 8px rgba(255,140,0,0.3);
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    color: #7a7a7a;
+    letter-spacing: 2px;
+  }
+
+  .power-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 8px 2px rgba(255,59,48,0.8);
+  }
+  .power-led.on {
+    background: #4dff4d;
+    box-shadow: 0 0 8px 2px rgba(77,255,77,0.8);
+  }
+
+  .screen {
+    background: #0a1f14;
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.9), inset 0 0 0 2px #000;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  .freq-display {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: #3dff8a;
+    text-shadow: 0 0 10px rgba(61,255,138,0.7);
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .freq-unit { font-size: 13px; color: #2aa863; margin-left: 6px; }
+
+  .track-line {
+    margin-top: 8px;
+    color: #3dff8a;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-shadow: 0 0 6px rgba(61,255,138,0.5);
+  }
+  .track-line span.roll {
+    display: inline-block;
+    padding-left: 100%;
+    animation: rollText 14s linear infinite;
+  }
+  @keyframes rollText {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 10px;
+    color: #2aa863;
+    letter-spacing: 1px;
+  }
+
+  .eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 22px;
+    margin-top: 8px;
+  }
+  .eq span {
+    width: 4px;
+    background: #3dff8a;
+    box-shadow: 0 0 4px rgba(61,255,138,0.6);
+    border-radius: 1px;
+    animation: eqBounce 1s ease-in-out infinite;
+  }
+  .eq.paused span { animation-play-state: paused; height: 3px !important; }
+  .eq span:nth-child(1){ animation-delay: 0s; }
+  .eq span:nth-child(2){ animation-delay: .1s; }
+  .eq span:nth-child(3){ animation-delay: .2s; }
+  .eq span:nth-child(4){ animation-delay: .3s; }
+  .eq span:nth-child(5){ animation-delay: .15s; }
+  .eq span:nth-child(6){ animation-delay: .25s; }
+  .eq span:nth-child(7){ animation-delay: .05s; }
+  .eq span:nth-child(8){ animation-delay: .35s; }
+  @keyframes eqBounce {
+    0%,100% { height: 4px; }
+    50% { height: 20px; }
+  }
+
+  .dial-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .knob {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4a4a4d, #1c1c1e 70%);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.6), inset 0 0 4px rgba(255,255,255,0.15);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+  .knob:active { transform: scale(0.96); }
+  .knob::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 3px;
+    height: 16px;
+    background: #d8d8d8;
+    border-radius: 2px;
+    transform: translateX(-50%);
+    box-shadow: 0 0 4px rgba(255,255,255,0.4);
+  }
+  .knob-label {
+    text-align: center;
+    font-size: 9px;
+    color: #7a7a7a;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .tuner-track {
+    flex: 1;
+    height: 64px;
+    background: #101012;
+    border-radius: 6px;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.9);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .tuner-ticks {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg, #3a3a3d 0px, #3a3a3d 1px, transparent 1px, transparent 12px
+    );
+    opacity: 0.6;
+  }
+  .tuner-needle {
+    position: relative;
+    width: 2px;
+    height: 100%;
+    background: #ff5a3c;
+    box-shadow: 0 0 8px rgba(255,90,60,0.8);
+    margin-left: 46%;
+    transition: margin-left 0.3s ease;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+
+  .play-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #3a3a3d, #222224);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1);
+    border: 1px solid #444;
+    color: #3dff8a;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .play-btn:active { transform: scale(0.94); }
+
+  .btn-small {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #2f2f31, #1a1a1c);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+    border: 1px solid #3a3a3d;
+    color: #ccc;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-small:active { transform: scale(0.94); }
+
+  .volume-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    margin-bottom: 16px;
+  }
+  .volume-row label {
+    font-size: 10px;
+    color: #7a7a7a;
+    letter-spacing: 1px;
+    width: 30px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    flex: 1;
+    height: 4px;
+    background: #101012;
+    border-radius: 2px;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.8);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #d8d8d8;
+    box-shadow: 0 0 4px rgba(0,0,0,0.6);
+    cursor: pointer;
+    border: 1px solid #999;
+  }
+
+  .grille {
+    height: 46px;
+    border-radius: 6px;
+    background:
+      radial-gradient(circle, #0c0c0d 1.2px, transparent 1.3px) 0 0/8px 8px,
+      #161617;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+    margin-bottom: 16px;
+  }
+
+  .upload-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .upload-btn {
+    flex: 1;
+    background: #1a1a1c;
+    border: 1px dashed #4a4a4d;
+    color: #9a9a9a;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 10px;
+    border-radius: 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .upload-btn:hover {
+    border-color: #3dff8a;
+    color: #3dff8a;
+  }
+  #fileInput { display: none; }
+
+  .seek-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: #7a7a7a;
+    margin-bottom: 14px;
+  }
+  .seek-row input[type="range"] { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="radio">
+  <div class="brand">
+    <div>
+      <div class="brand-name">STATIONARY</div>
+      <div class="brand-sub">FM / AUX RECEIVER</div>
+    </div>
+    <div class="power-led on" id="powerLed"></div>
+  </div>
+
+  <div class="screen">
+    <div class="freq-display" id="freqDisplay">98.7<span class="freq-unit">MHz</span></div>
+    <div class="track-line"><span class="roll" id="trackName">LOADING TRACK...</span></div>
+    <div class="eq" id="eq">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="status-row">
+      <span id="statusText">○ PAUSED</span>
+      <span id="timeText">00:00 / 00:00</span>
+    </div>
+  </div>
+
+  <div class="seek-row">
+    <span id="curTime">0:00</span>
+    <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1">
+    <span id="durTime">0:00</span>
+  </div>
+
+  <div class="dial-row">
+    <div>
+      <div class="knob" id="tuneDown" title="Seek back"></div>
+      <div class="knob-label">TUNE</div>
+    </div>
+    <div class="tuner-track">
+      <div class="tuner-ticks"></div>
+      <div class="tuner-needle" id="needle"></div>
+    </div>
+    <div>
+      <div class="knob" id="tuneUp" title="Seek forward"></div>
+      <div class="knob-label">SEEK</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-small" id="rewBtn" title="Rewind 10s">«</button>
+    <button class="play-btn" id="playBtn">▶</button>
+    <button class="btn-small" id="fwdBtn" title="Forward 10s">»</button>
+  </div>
+
+  <div class="volume-row">
+    <label>VOL</label>
+    <input type="range" id="volSlider" min="0" max="100" value="70">
+  </div>
+
+  <div class="grille"></div>
+
+  <div class="upload-row">
+    <label class="upload-btn" for="fileInput" id="uploadLabel">+ LOAD AUDIO FILE</label>
+    <input type="file" id="fileInput" accept="audio/*">
+  </div>
+</div>
+
+<audio id="player" src="track.opus" preload="auto"></audio>
+
+<script>
+  const player = document.getElementById('player');
+  const playBtn = document.getElementById('playBtn');
+  const eq = document.getElementById('eq');
+  const trackName = document.getElementById('trackName');
+  const statusText = document.getElementById('statusText');
+  const timeText = document.getElementById('timeText');
+  const seekBar = document.getElementById('seekBar');
+  const curTime = document.getElementById('curTime');
+  const durTime = document.getElementById('durTime');
+  const volSlider = document.getElementById('volSlider');
+  const fileInput = document.getElementById('fileInput');
+  const powerLed = document.getElementById('powerLed');
+  const freqDisplay = document.getElementById('freqDisplay');
+  const needle = document.getElementById('needle');
+
+  trackName.textContent = "BLOOD NIGHT — HAVE YOU EVER BEEN MELLOW (FLAMMAN & ABRAX MIX, SLOWED)";
+
+  function fmt(t) {
+    if (!isFinite(t)) return "0:00";
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function randomFreq() {
+    return (87.5 + Math.random() * (108 - 87.5)).toFixed(1);
+  }
+
+  player.addEventListener('loadedmetadata', () => {
+    seekBar.max = player.duration;
+    durTime.textContent = fmt(player.duration);
+  });
+
+  player.addEventListener('timeupdate', () => {
+    seekBar.value = player.currentTime;
+    curTime.textContent = fmt(player.currentTime);
+    timeText.textContent = `${fmt(player.currentTime)} / ${fmt(player.duration)}`;
+  });
+
+  seekBar.addEventListener('input', () => {
+    player.currentTime = seekBar.value;
+  });
+
+  function setPlaying(isPlaying) {
+    if (isPlaying) {
+      playBtn.textContent = "❚❚";
+      eq.classList.remove('paused');
+      statusText.textContent = "● ON AIR";
+      powerLed.classList.add('on');
+    } else {
+      playBtn.textContent = "▶";
+      eq.classList.add('paused');
+      statusText.textContent = "○ PAUSED";
+    }
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (player.paused) {
+      player.play();
+      freqDisplay.childNodes[0].nodeValue = randomFreq();
+      needle.style.marginLeft = (10 + Math.random() * 80) + '%';
+    } else {
+      player.pause();
+    }
+  });
+
+  document.getElementById('rewBtn').addEventListener('click', () => {
+    player.currentTime = Math.max(0, player.currentTime - 10);
+  });
+  document.getElementById('fwdBtn').addEventListener('click', () => {
+    player.currentTime = Math.min(player.duration || 0, player.currentTime + 10);
+  });
+  document.getElementById('tuneDown').addEventListener('click', () => {
+    player.currentTime = Math.max(0, player.currentTime - 15);
+    const cur = parseFloat(needle.style.marginLeft) || 46;
+    needle.style.marginLeft = Math.max(2, cur - 8) + '%';
+  });
+  document.getElementById('tuneUp').addEventListener('click', () => {
+    player.currentTime = Math.min(player.duration || 0, player.currentTime + 15);
+    const cur = parseFloat(needle.style.marginLeft) || 46;
+    needle.style.marginLeft = Math.min(92, cur + 8) + '%';
+  });
+
+  volSlider.addEventListener('input', () => {
+    player.volume = volSlider.value / 100;
+  });
+  player.volume = 0.7;
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    player.src = url;
+    trackName.textContent = file.name.toUpperCase();
+    player.play();
+    freqDisplay.childNodes[0].nodeValue = randomFreq();
+  });
+
+  player.addEventListener('play', () => setPlaying(true));
+  player.addEventListener('pause', () => setPlaying(false));
+  player.addEventListener('ended', () => setPlaying(false));
+
+  setPlaying(false);
+</script>
+
+</body>
+</html>
